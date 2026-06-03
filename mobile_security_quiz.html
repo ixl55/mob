@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mobile Security Quiz</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    min-height: 100vh;
+    color: #e0e0e0;
+    direction: ltr;
+  }
+
+  .container {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+
+  header {
+    text-align: center;
+    padding: 40px 20px 30px;
+  }
+
+  header h1 {
+    font-size: 2rem;
+    color: #00d4ff;
+    text-shadow: 0 0 20px rgba(0,212,255,0.4);
+    margin-bottom: 8px;
+  }
+
+  header p {
+    color: #a0aec0;
+    font-size: 1rem;
+  }
+
+  .lecture-tabs {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 30px;
+  }
+
+  .tab-btn {
+    padding: 10px 20px;
+    border: 1.5px solid #00d4ff44;
+    border-radius: 25px;
+    background: rgba(0,212,255,0.05);
+    color: #a0aec0;
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: all 0.25s;
+    font-family: inherit;
+  }
+
+  .tab-btn:hover {
+    border-color: #00d4ff88;
+    color: #e0e0e0;
+  }
+
+  .tab-btn.active {
+    background: rgba(0,212,255,0.18);
+    border-color: #00d4ff;
+    color: #00d4ff;
+    font-weight: 600;
+  }
+
+  .quiz-card {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 16px;
+    padding: 32px;
+    backdrop-filter: blur(10px);
+  }
+
+  .progress-bar-wrap {
+    background: rgba(255,255,255,0.1);
+    border-radius: 10px;
+    height: 6px;
+    margin-bottom: 24px;
+    overflow: hidden;
+  }
+
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, #00d4ff, #7b2ff7);
+    border-radius: 10px;
+    transition: width 0.4s ease;
+  }
+
+  .question-counter {
+    font-size: 0.85rem;
+    color: #a0aec0;
+    margin-bottom: 8px;
+  }
+
+  .question-text {
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: #ffffff;
+    margin-bottom: 24px;
+    line-height: 1.6;
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+
+  .option-btn {
+    padding: 14px 20px;
+    border: 1.5px solid rgba(255,255,255,0.15);
+    border-radius: 10px;
+    background: rgba(255,255,255,0.04);
+    color: #d0d0d0;
+    cursor: pointer;
+    font-size: 0.97rem;
+    text-align: left;
+    transition: all 0.2s;
+    font-family: inherit;
+    direction: ltr;
+  }
+
+  .option-btn:hover:not(:disabled) {
+    border-color: #00d4ff88;
+    background: rgba(0,212,255,0.08);
+    color: #ffffff;
+  }
+
+  .option-btn.correct {
+    border-color: #48bb78;
+    background: rgba(72,187,120,0.15);
+    color: #68d391;
+  }
+
+  .option-btn.wrong {
+    border-color: #fc8181;
+    background: rgba(252,129,129,0.12);
+    color: #fc8181;
+  }
+
+  .option-btn.reveal-correct {
+    border-color: #48bb7888;
+    background: rgba(72,187,120,0.07);
+    color: #68d391;
+  }
+
+  .option-btn:disabled {
+    cursor: default;
+  }
+
+  .feedback {
+    min-height: 40px;
+    font-size: 0.95rem;
+    margin-bottom: 20px;
+    padding: 12px 16px;
+    border-radius: 8px;
+    display: none;
+  }
+
+  .feedback.show { display: block; }
+  .feedback.correct { background: rgba(72,187,120,0.12); color: #68d391; border: 1px solid rgba(72,187,120,0.3); }
+  .feedback.wrong { background: rgba(252,129,129,0.1); color: #fc8181; border: 1px solid rgba(252,129,129,0.25); }
+
+  .nav-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .nav-btn {
+    padding: 12px 28px;
+    border-radius: 8px;
+    border: none;
+    font-size: 0.97rem;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-weight: 600;
+  }
+
+  .btn-next {
+    background: linear-gradient(135deg, #00d4ff, #7b2ff7);
+    color: #fff;
+  }
+
+  .btn-next:hover { opacity: 0.88; transform: translateY(-1px); }
+  .btn-next:disabled { opacity: 0.35; cursor: default; transform: none; }
+
+  .btn-restart {
+    background: transparent;
+    border: 1.5px solid rgba(255,255,255,0.2);
+    color: #a0aec0;
+  }
+
+  .btn-restart:hover { border-color: #00d4ff66; color: #e0e0e0; }
+
+  .result-screen {
+    text-align: center;
+    padding: 30px 0;
+  }
+
+  .score-circle {
+    width: 130px;
+    height: 130px;
+    border-radius: 50%;
+    border: 4px solid #00d4ff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 24px;
+    background: rgba(0,212,255,0.07);
+    box-shadow: 0 0 30px rgba(0,212,255,0.2);
+  }
+
+  .score-num {
+    font-size: 2.4rem;
+    font-weight: 700;
+    color: #00d4ff;
+    line-height: 1;
+  }
+
+  .score-label {
+    font-size: 0.8rem;
+    color: #a0aec0;
+    margin-top: 4px;
+  }
+
+  .result-title {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin-bottom: 8px;
+  }
+
+  .result-sub {
+    color: #a0aec0;
+    margin-bottom: 28px;
+    font-size: 0.97rem;
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+
+  .stat-card {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 10px;
+    padding: 16px;
+  }
+
+  .stat-val { font-size: 1.5rem; font-weight: 700; color: #00d4ff; }
+  .stat-lbl { font-size: 0.82rem; color: #a0aec0; margin-top: 4px; }
+
+  .hidden { display: none !important; }
+
+  @media (max-width: 500px) {
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .quiz-card { padding: 20px 16px; }
+    header h1 { font-size: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>🔒 Mobile Security Quiz</html>
+    <p>Test your knowledge in mobile & database security</p>
+  </header>
+
+  <div class="lecture-tabs">
+    <button class="tab-btn active" onclick="selectLecture(0)">Lecture 1<br><small>Database Security</small></button>
+    <button class="tab-btn" onclick="selectLecture(1)">Lecture 2<br><small>Access Control</small></button>
+    <button class="tab-btn" onclick="selectLecture(2)">Lecture 3<br><small>Mobile Security</small></button>
+    <button class="tab-btn" onclick="selectLecture(3)">Lecture 4<br><small>Network Evolution</small></button>
+    <button class="tab-btn" onclick="selectLecture(4)">Lecture 5<br><small>Advanced Mobile Security</small></button>
+    <button class="tab-btn" onclick="selectLecture(5)">Lecture 6<br><small>Integrated Concepts</small></button>
+    <button class="tab-btn" onclick="selectLecture(6)">🎯 All Lectures</button>
+  </div>
+
+  <div class="quiz-card">
+    <div id="quiz-view">
+      <div class="progress-bar-wrap">
+        <div class="progress-bar" id="progress-bar"></div>
+      </div>
+      <div class="question-counter" id="q-counter">Question 1 of 20</div>
+      <div class="question-text" id="q-text"></div>
+      <div class="options" id="options"></div>
+      <div class="feedback" id="feedback"></div>
+      <div class="nav-row">
+        <button class="nav-btn btn-restart" onclick="restartQuiz()">🔄 Restart</button>
+        <button class="nav-btn btn-next" id="btn-next" onclick="nextQuestion()" disabled>Next →</button>
+      </div>
+    </div>
+
+    <div id="result-view" class="result-screen hidden">
+      <div class="score-circle">
+        <div class="score-num" id="res-score">0</div>
+        <div class="score-label">out of <span id="res-total">0</span></div>
+      </div>
+      <div class="result-title" id="res-title"></div>
+      <div class="result-sub" id="res-sub"></div>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-val" id="res-pct">0%</div>
+          <div class="stat-lbl">Percentage</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="res-correct" style="color:#68d391">0</div>
+          <div class="stat-lbl">Correct</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="res-wrong" style="color:#fc8181">0</div>
+          <div class="stat-lbl">Wrong</div>
+        </div>
+      </div>
+      <button class="nav-btn btn-next" onclick="restartQuiz()">🔄 Try Again</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const LECTURES = [
+  {
+    name: "Lecture 1 – Database Security Overview",
+    questions: [
+      { q: "What is the primary goal of database security?", opts: ["Reduce hardware cost","Protect sensitive data","Improve query speed","Increase storage capacity"], ans: 1 },
+      { q: "Which is an example of sensitive data?", opts: ["Cache","Indexes","PII","Logs"], ans: 2 },
+      { q: "SQL Injection is used to:", opts: ["Backup data","Encrypt data","Manipulate queries","Improve performance"], ans: 2 },
+      { q: "DoS attacks aim to:", opts: ["Authenticate users","Overload systems","Encrypt files","Backup servers"], ans: 1 },
+      { q: "Insider threats come from:", opts: ["Firewalls","Servers","Internal users","External hackers"], ans: 2 },
+      { q: "Defense-in-depth means:", opts: ["Only encryption","No security","Single protection layer","Multiple security layers"], ans: 3 },
+      { q: "Authentication is:", opts: ["Monitoring logs","Verifying identity","Encrypting data","Granting permissions"], ans: 1 },
+      { q: "Authorization determines:", opts: ["What users can do","Who logs in","Network speed","Data size"], ans: 0 },
+      { q: "RBAC assigns permissions based on:", opts: ["Passwords","Hardware","Roles","User IP"], ans: 2 },
+      { q: "Principle of Least Privilege means:", opts: ["Shared access","Limited necessary access","No access","Full access"], ans: 1 },
+      { q: "Encryption ensures:", opts: ["Availability","Speed","Confidentiality","Integrity only"], ans: 2 },
+      { q: "AES is:", opts: ["Hashing","Asymmetric","Symmetric","Compression"], ans: 2 },
+      { q: "RSA is:", opts: ["Backup tool","Hashing","Symmetric","Asymmetric"], ans: 3 },
+      { q: "Encryption at rest protects:", opts: ["RAM","Stored data","Network traffic","CPU"], ans: 1 },
+      { q: "SSL/TLS is used for:", opts: ["Logging","Storage","Backup","Network encryption"], ans: 3 },
+      { q: "Distributed databases improve:", opts: ["Size only","Security only","Scalability","Latency only"], ans: 2 },
+      { q: "IDS stands for:", opts: ["Internet Data Server","Intrusion Detection System","Input Device System","Internal Data System"], ans: 1 },
+      { q: "SIEM tools are used for:", opts: ["Encryption","Storage","Coding","Log analysis"], ans: 3 },
+      { q: "Penetration testing is:", opts: ["Encryption","Monitoring","Attack simulation","Data backup"], ans: 2 },
+      { q: "IoT increases:", opts: ["Encryption","Speed","Storage","Attack surface"], ans: 3 }
+    ]
+  },
+  {
+    name: "Lecture 2 – Access Control & Encryption",
+    questions: [
+      { q: "Access control ensures:", opts: ["Faster queries","Storage increase","Authorized access","Data deletion"], ans: 2 },
+      { q: "Knowledge factor example:", opts: ["Password","Fingerprint","Token","Smart card"], ans: 0 },
+      { q: "Possession factor example:", opts: ["Password","OTP device","Fingerprint","Username"], ans: 1 },
+      { q: "Inherence factor uses:", opts: ["Tokens","Passwords","Biometrics","Keys"], ans: 2 },
+      { q: "DAC stands for:", opts: ["Dynamic Access Control","Discretionary Access Control","Direct Access Control","Data Access Control"], ans: 1 },
+      { q: "MAC enforces:", opts: ["User decisions","No rules","System policy","Random rules"], ans: 2 },
+      { q: "RBAC improves:", opts: ["Storage","Speed","Cost","Scalability"], ans: 3 },
+      { q: "DAC weakness:", opts: ["Strong control","Permission misuse","High cost","Inflexibility"], ans: 1 },
+      { q: "MAC is used in:", opts: ["Blogging","Gaming","Military","Social media"], ans: 2 },
+      { q: "PoLP reduces:", opts: ["Memory","Risk","Storage","Speed"], ans: 1 },
+      { q: "SQL GRANT is used to:", opts: ["Encrypt data","Delete data","Assign permissions","Remove access"], ans: 2 },
+      { q: "SQL REVOKE is used to:", opts: ["Backup","Add users","Encrypt","Remove permissions"], ans: 3 },
+      { q: "Encryption converts:", opts: ["Plaintext to ciphertext","Data to logs","Data to backup","Ciphertext to plaintext"], ans: 0 },
+      { q: "Hashing is used for:", opts: ["Backup","Integrity","Encryption","Storage"], ans: 1 },
+      { q: "Digital signatures ensure:", opts: ["Storage","Authenticity","Compression","Speed"], ans: 1 },
+      { q: "Zero Trust means:", opts: ["Trust all","Trust admins","Never trust","Trust system"], ans: 2 },
+      { q: "Continuous verification is part of:", opts: ["RBAC","MAC","DAC","Zero Trust"], ans: 3 },
+      { q: "AES is used for:", opts: ["Symmetric encryption","Backup","Hashing","Asymmetric encryption"], ans: 0 },
+      { q: "RSA is used for:", opts: ["Compression","Storage","Asymmetric encryption","Symmetric encryption"], ans: 2 },
+      { q: "Access control protects:", opts: ["CPU","Disk","Data","RAM"], ans: 2 }
+    ]
+  },
+  {
+    name: "Lecture 3 – Mobile Security Basics",
+    questions: [
+      { q: "Sandboxing provides:", opts: ["Encryption","Isolation","Backup","Speed"], ans: 1 },
+      { q: "UID ensures:", opts: ["Encryption","Storage","Process separation","Backup"], ans: 2 },
+      { q: "Permission model controls:", opts: ["Hardware access","CPU speed","RAM","Storage"], ans: 0 },
+      { q: "TEE stands for:", opts: ["Total Encryption Engine","Trusted Execution Environment","Terminal Execution Engine","Trusted Encryption Element"], ans: 1 },
+      { q: "Trojan apps contain:", opts: ["Logs","Backup data","Malicious code","Encryption"], ans: 2 },
+      { q: "SMS fraud involves:", opts: ["Encryption","Storage","Deception","Backup"], ans: 2 },
+      { q: "MitM attacks intercept:", opts: ["CPU","Communication","Storage","RAM"], ans: 1 },
+      { q: "IMSI catchers:", opts: ["Backup data","Speed network","Encrypt data","Intercept signals"], ans: 3 },
+      { q: "Rooting affects:", opts: ["Storage","Speed","Security","RAM"], ans: 2 },
+      { q: "Jailbreaking bypasses:", opts: ["Network","Security controls","CPU","Storage"], ans: 1 },
+      { q: "Symmetric encryption uses:", opts: ["Two keys","One key","Three keys","No key"], ans: 1 },
+      { q: "Asymmetric encryption uses:", opts: ["One key","Two keys","No key","Many keys"], ans: 1 },
+      { q: "MAC ensures:", opts: ["Storage","Backup","Integrity","Speed"], ans: 2 },
+      { q: "SIM card stores:", opts: ["OS","Apps","Logs","IMSI"], ans: 3 },
+      { q: "Root of Trust is:", opts: ["RAM","Disk","CPU","SIM"], ans: 3 },
+      { q: "Cryptography protects:", opts: ["CPU","Storage","Data","Speed"], ans: 2 },
+      { q: "SNOW 3G is:", opts: ["Backup","Hash","Cipher","Compression"], ans: 2 },
+      { q: "Authentication ensures:", opts: ["Identity","Speed","Storage","Backup"], ans: 0 },
+      { q: "Integrity ensures:", opts: ["Cost","Accuracy","Size","Speed"], ans: 1 },
+      { q: "Confidentiality ensures:", opts: ["Cost","Privacy","Speed","Size"], ans: 1 }
+    ]
+  },
+  {
+    name: "Lecture 4 – Mobile Network Security Evolution",
+    questions: [
+      { q: "GSM is:", opts: ["3G","2G","4G","5G"], ans: 1 },
+      { q: "A3 algorithm is for:", opts: ["Encryption","Backup","Authentication","Storage"], ans: 2 },
+      { q: "A5 is used for:", opts: ["Authentication","Storage","Backup","Encryption"], ans: 3 },
+      { q: "GSM weakness:", opts: ["Strong encryption","Fast speed","One-way authentication","Secure keys"], ans: 2 },
+      { q: "UMTS introduced:", opts: ["No encryption","Backup","Weak security","Mutual authentication"], ans: 3 },
+      { q: "AKA protocol provides:", opts: ["Authentication","Backup","Storage","Speed"], ans: 0 },
+      { q: "KASUMI is:", opts: ["Hash","Cipher","Storage","Backup"], ans: 1 },
+      { q: "LTE is:", opts: ["3G","2G","1G","4G"], ans: 3 },
+      { q: "LTE uses:", opts: ["Weak keys","No encryption","Strong encryption","Backup"], ans: 2 },
+      { q: "AS layer secures:", opts: ["Backup","Radio link","Core network","Storage"], ans: 1 },
+      { q: "NAS secures:", opts: ["CPU","Disk","UE to MME","RAM"], ans: 2 },
+      { q: "Master key stored in:", opts: ["CPU","Disk","SIM","RAM"], ans: 2 },
+      { q: "K_ASME derived from:", opts: ["Disk","CPU","RAM","K"], ans: 3 },
+      { q: "K_eNB is used for:", opts: ["Storage","Speed","Encryption","Backup"], ans: 2 },
+      { q: "LTE supports:", opts: ["8-bit","16-bit","32-bit","128-bit"], ans: 3 },
+      { q: "Backward security ensures:", opts: ["Old keys valid","Weak keys","No keys","New keys generated"], ans: 3 },
+      { q: "UMTS fixed:", opts: ["LTE issues","GSM flaws","5G issues","None"], ans: 1 },
+      { q: "Encryption protects:", opts: ["RAM","CPU","Data","Speed"], ans: 2 },
+      { q: "Integrity prevents:", opts: ["Backup","Storage","Access","Modification"], ans: 3 },
+      { q: "LTE uses:", opts: ["AES","Backup","No encryption","Only DES"], ans: 0 }
+    ]
+  },
+  {
+    name: "Lecture 5 – Advanced Mobile Security",
+    questions: [
+      { q: "Mobile security relies on:", opts: ["Backup","Storage","Sandboxing","No control"], ans: 2 },
+      { q: "TEE protects:", opts: ["RAM","CPU","Storage","Sensitive operations"], ans: 3 },
+      { q: "Trojan apps are:", opts: ["Safe","Fast","Backup","Malicious"], ans: 3 },
+      { q: "MitM attacks occur in:", opts: ["CPU","Network","RAM","Storage"], ans: 1 },
+      { q: "IMSI is:", opts: ["Password","Token","User identity","Key"], ans: 2 },
+      { q: "SIM card is:", opts: ["RAM","CPU","Hardware","Software"], ans: 2 },
+      { q: "Encryption ensures:", opts: ["Speed","Storage","Backup","Confidentiality"], ans: 3 },
+      { q: "MAC ensures:", opts: ["Backup","Integrity","Speed","Storage"], ans: 1 },
+      { q: "GSM vulnerability:", opts: ["Strong keys","Secure","Weak A5","Strong encryption"], ans: 2 },
+      { q: "UMTS improves:", opts: ["Backup","Storage","Speed only","Security"], ans: 3 },
+      { q: "LTE provides:", opts: ["No security","Backup","Advanced security","Weak security"], ans: 2 },
+      { q: "Key hierarchy improves:", opts: ["Cost","Storage","Security","Speed"], ans: 2 },
+      { q: "AES is:", opts: ["Hash","Backup","Symmetric","Asymmetric"], ans: 2 },
+      { q: "SNOW 3G is:", opts: ["Storage","Backup","Hash","Cipher"], ans: 3 },
+      { q: "Authentication ensures:", opts: ["Storage","Identity","Speed","Backup"], ans: 1 },
+      { q: "Integrity ensures:", opts: ["Size","Cost","Speed","Accuracy"], ans: 3 },
+      { q: "Confidentiality ensures:", opts: ["Speed","Size","Privacy","Cost"], ans: 2 },
+      { q: "LTE keys derived from:", opts: ["RAM","CPU","Disk","Master key"], ans: 3 },
+      { q: "Network threats include:", opts: ["CPU","Storage","Backup","MitM"], ans: 3 },
+      { q: "Mobile security evolution improved:", opts: ["Risks","Attacks","Protection","Vulnerabilities"], ans: 2 }
+    ]
+  },
+  {
+    name: "Lecture 6 – Integrated Mobile Security Concepts",
+    questions: [
+      { q: "Sandboxing prevents:", opts: ["Encryption","Unauthorized access","Backup","Storage"], ans: 1 },
+      { q: "Permissions are used to:", opts: ["Control access","Increase speed","Backup data","Store data"], ans: 0 },
+      { q: "TEE is:", opts: ["Software layer","Network layer","Hardware-isolated environment","Storage system"], ans: 2 },
+      { q: "Trojanized apps:", opts: ["Secure","Malicious","Backup","Fast"], ans: 1 },
+      { q: "MitM attacks target:", opts: ["Storage","CPU","Communication","RAM"], ans: 2 },
+      { q: "Rooting leads to:", opts: ["Better security","Reduced security","Backup","Storage"], ans: 1 },
+      { q: "Symmetric encryption:", opts: ["Two keys","One key","No key","Multiple keys"], ans: 1 },
+      { q: "Asymmetric encryption:", opts: ["One key","No key","Two keys","Multiple keys"], ans: 2 },
+      { q: "MAC ensures:", opts: ["Confidentiality","Integrity","Speed","Storage"], ans: 1 },
+      { q: "SIM card stores:", opts: ["Logs","Apps","IMSI","OS"], ans: 2 },
+      { q: "GSM suffers from:", opts: ["Strong encryption","One-way authentication","Secure keys","Fast speed"], ans: 1 },
+      { q: "UMTS adds:", opts: ["Weak security","No encryption","Mutual authentication","Backup"], ans: 2 },
+      { q: "LTE improves:", opts: ["Security","Storage","Backup","Speed only"], ans: 0 },
+      { q: "AES provides:", opts: ["Asymmetric encryption","Symmetric encryption","Hashing","Backup"], ans: 1 },
+      { q: "SNOW 3G is used for:", opts: ["Storage","Backup","Encryption","Compression"], ans: 2 },
+      { q: "Authentication verifies:", opts: ["Data","Identity","Speed","Storage"], ans: 1 },
+      { q: "Integrity ensures:", opts: ["Accuracy","Size","Cost","Speed"], ans: 0 },
+      { q: "Confidentiality ensures:", opts: ["Speed","Privacy","Cost","Size"], ans: 1 },
+      { q: "LTE security uses:", opts: ["Weak keys","Strong keys","No keys","Backup"], ans: 1 },
+      { q: "Key hierarchy in LTE:", opts: ["Reduces security","Improves security","Removes encryption","Slows system"], ans: 1 }
+    ]
+  }
+];
+
+let currentLecture = 0;
+let questions = [];
+let qIndex = 0;
+let score = 0;
+let answered = false;
+
+function selectLecture(idx) {
+  document.querySelectorAll('.tab-btn').forEach((b,i) => b.classList.toggle('active', i===idx));
+  currentLecture = idx;
+  if (idx === 6) {
+    questions = [];
+    LECTURES.forEach(l => questions = questions.concat(shuffle([...l.questions])));
+  } else {
+    questions = shuffle([...LECTURES[idx].questions]);
+  }
+  restartQuiz(false);
+}
+
+function shuffle(arr) {
+  for (let i = arr.length-1; i>0; i--) {
+    const j = Math.floor(Math.random()*(i+1));
+    [arr[i],arr[j]] = [arr[j],arr[i]];
+  }
+  return arr;
+}
+
+function restartQuiz(reshuffleQ = true) {
+  if (reshuffleQ) {
+    if (currentLecture === 6) {
+      questions = [];
+      LECTURES.forEach(l => questions = questions.concat(shuffle([...l.questions])));
+    } else {
+      questions = shuffle([...LECTURES[currentLecture].questions]);
+    }
+  }
+  qIndex = 0;
+  score = 0;
+  answered = false;
+  document.getElementById('result-view').classList.add('hidden');
+  document.getElementById('quiz-view').classList.remove('hidden');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = questions[qIndex];
+  const total = questions.length;
+  document.getElementById('q-counter').textContent = `Question ${qIndex+1} of ${total}`;
+  document.getElementById('progress-bar').style.width = `${((qIndex)/total)*100}%`;
+  document.getElementById('q-text').textContent = q.q;
+
+  const optsEl = document.getElementById('options');
+  optsEl.innerHTML = '';
+  const labels = ['A','B','C','D'];
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.textContent = `${labels[i]}. ${opt}`;
+    btn.onclick = () => handleAnswer(i);
+    optsEl.appendChild(btn);
+  });
+
+  const fb = document.getElementById('feedback');
+  fb.className = 'feedback';
+  fb.textContent = '';
+  document.getElementById('btn-next').disabled = true;
+  answered = false;
+}
+
+function handleAnswer(chosen) {
+  if (answered) return;
+  answered = true;
+  const q = questions[qIndex];
+  const btns = document.querySelectorAll('.option-btn');
+  btns.forEach(b => b.disabled = true);
+
+  const fb = document.getElementById('feedback');
+  if (chosen === q.ans) {
+    btns[chosen].classList.add('correct');
+    fb.textContent = '✅ Correct!';
+    fb.className = 'feedback show correct';
+    score++;
+  } else {
+    btns[chosen].classList.add('wrong');
+    btns[q.ans].classList.add('reveal-correct');
+    fb.textContent = `❌ Wrong! Correct answer: ${['A','B','C','D'][q.ans]}. ${q.opts[q.ans]}`;
+    fb.className = 'feedback show wrong';
+  }
+  document.getElementById('btn-next').disabled = false;
+}
+
+function nextQuestion() {
+  qIndex++;
+  if (qIndex >= questions.length) {
+    showResult();
+  } else {
+    renderQuestion();
+  }
+}
+
+function showResult() {
+  document.getElementById('quiz-view').classList.add('hidden');
+  document.getElementById('result-view').classList.remove('hidden');
+
+  const total = questions.length;
+  const pct = Math.round((score/total)*100);
+  document.getElementById('res-score').textContent = score;
+  document.getElementById('res-total').textContent = total;
+  document.getElementById('res-pct').textContent = pct + '%';
+  document.getElementById('res-correct').textContent = score;
+  document.getElementById('res-wrong').textContent = total - score;
+
+  let title, sub;
+  if (pct >= 90) { title = '🏆 Excellent!'; sub = 'Perfect performance! You have mastered the material.'; }
+  else if (pct >= 70) { title = '✨ Very Good!'; sub = 'Great performance, a little review will make it perfect.'; }
+  else if (pct >= 50) { title = '👍 Good'; sub = 'Average performance, review the lectures to improve.'; }
+  else { title = '📚 Needs More Review'; sub = 'Do not give up! Review the lectures and try again.'; }
+
+  document.getElementById('res-title').textContent = title;
+  document.getElementById('res-sub').textContent = sub;
+  document.getElementById('progress-bar').style.width = '100%';
+}
+
+selectLecture(0);
+</script>
+</body>
+</html>
